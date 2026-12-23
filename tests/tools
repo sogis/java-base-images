@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+jdk=$(cat /etc/sogis-jdk)
+test "$jdk" = "$JAVA_HOME"
+field() { grep "^$1=" "$jdk/release" | cut -d'"' -f2; }
+JAVA_VERSION=$(field JAVA_VERSION)
+IMPLEMENTOR=$(field IMPLEMENTOR)
+GRAALVM_VERSION=$(field GRAALVM_VERSION)
+echo "$jdk $IMPLEMENTOR $JAVA_VERSION"
+if [ "$JAVA_VERSION" != "${2:-25.0.5.1}" ]; then
+    echo "Expected JDK ${2:-25.0.5.1}, found $JAVA_VERSION" >&2
+    exit 1
+fi
+check() {
+    path=$(readlink -f "$(command -v "$1")")
+    echo "$path"
+    test "$path" = "$(readlink -f "$jdk/bin/$1")"
+    "$1" --version
+}
+check java
+case "$1" in
+graalvm-builder)
+    grep -q '^ID="ol"' /etc/os-release
+    test "$IMPLEMENTOR" = 'GraalVM Community'
+    test "$GRAALVM_VERSION" = 25.6.5.1
+    check native-image
+    native-image --version | grep -F 'GraalVM CE 25.6.5.1+' ;;
+*) test "$IMPLEMENTOR" = 'Red Hat, Inc.' ;;
+esac
+if [ "$1" != java-runtime ]; then
+    check javac
+    touch "$HOME/check" "$GRADLE_USER_HOME/check" ./check
+fi
