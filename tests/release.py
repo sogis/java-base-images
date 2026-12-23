@@ -84,4 +84,4 @@ else:
             if digest(item['line']) != item['digest'] or digest(item['fixed']) != item['digest']:
                 raise RuntimeError(item['line'])
             with open(env['GITHUB_STEP_SUMMARY'],'a') as out:
-                print('-',item['line']+'@'+item['digest'],file=out)
+                print('-',item['line']+'@'+item['digest'],item['fixed'],item['upstream'],'AMD64 tests and scan passed',file=out)

@@ -15,3 +15,8 @@ behebbaren CRITICAL abbrechen. Nach Teilupload keine Wiederholung, pro Tag
 Digest und Provenienz prüfen. Erst nach unabhängiger Prüfung von
 results/release-manifest.json konsumieren. Ohne Vorgänger bei Fehlern
 keine Nutzung, später auf letzten geprüften Digest zurückstellen.
+
+Mit `COMPARE_MICRO=true tests/pairs` dasselbe Binary auch unter Quarkus
+Micro prüfen. Für UBI Minimal sprechen die direkte Herstellerquelle und
+lokale Diagnose mit ldd. Die zusätzliche Quarkus-Distribution würde einen
+weiteren Upstream für die Fixprüfung erfordern.

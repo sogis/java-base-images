@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 mkdir -p results
+exec > >(tee results/pairs.txt) 2>&1
+set -x
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 chmod 777 "$work"
@@ -19,6 +21,12 @@ cp tests/Probe.java "$work/"
   ldd probe' | tee results/native-runtime.tools
 for n in java-runtime native-runtime; do
   "${run[@]}" --read-only --tmpfs /tmp -v "$work:/out:ro" "local/$n:probe" sh -ec '
+    id
     ! command -v javac || exit 1
-    if [ "$1" = java-runtime ]; then exec java -jar /out/probe.jar; else exec /out/probe; fi' sh "$n" | grep -x probe-ok
+    if [ "$1" = java-runtime ]; then exec java -jar /out/probe.jar; else ldd /out/probe; exec /out/probe; fi' sh "$n" | tee "results/$n.start"
+  grep -x probe-ok "results/$n.start"
 done
+if [[ ${COMPARE_MICRO:-} == true ]]; then
+  "${run[@]}" --read-only --tmpfs /tmp -v "$work:/out:ro" --entrypoint /out/probe \
+    quay.io/quarkus/ubi9-quarkus-micro-image:2.0@sha256:b1df53dc957177b97d4c423b2019556a41e373bf68236ac5526812641f3538ad | grep -x probe-ok
+fi

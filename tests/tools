@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+id
 jdk=$(cat /etc/sogis-jdk)
 test "$jdk" = "$JAVA_HOME"
 field() { grep "^$1=" "$jdk/release" | cut -d'"' -f2; }
