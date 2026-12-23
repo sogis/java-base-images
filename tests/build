@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+mkdir -p results
+for n in java-builder java-runtime graalvm-builder native-runtime; do
+  docker build --provenance=false --label org.opencontainers.image.revision="$(git rev-parse HEAD)" \
+    --label org.opencontainers.image.source=https://github.com/sogis/java-base-images \
+    -t "local/$n:probe" "$n"
+done
+tests/pairs
